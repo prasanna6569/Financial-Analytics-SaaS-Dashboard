@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Village Finance — Nifty 100 Analytics API</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div class="auth-wrap" id="auth-screen">
+    <div class="auth-side">
+      <div class="auth-logo-icon"><i class="ti ti-building-bank"></i></div>
+      <div class="auth-logo-name">Village Finance</div>
+      <div class="auth-logo-tag">Nifty 100 Analytics API</div>
+      <div class="auth-feats">
+        <div class="auth-feat"><i class="ti ti-check"></i>92 companies tracked</div>
+        <div class="auth-feat"><i class="ti ti-check"></i>Real-time financial data</div>
+        <div class="auth-feat"><i class="ti ti-check"></i>REST API access</div>
+        <div class="auth-feat"><i class="ti ti-check"></i>B2B dashboard</div>
+        <div class="auth-feat"><i class="ti ti-check"></i>Sub-100ms responses</div>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <div class="auth-title" id="auth-heading">Welcome back</div>
+        <div class="auth-sub" id="auth-subheading">Sign in to your Village Finance account</div>
+        <div class="auth-err" id="auth-err">Invalid credentials. Try <strong>admin@vf.com / admin123</strong></div>
+        <div id="signup-name-group" class="form-group" style="display:none">
+          <label class="form-label">Full name</label>
+          <input class="form-input" id="inp-name" type="text" placeholder="Arjun Rao">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" id="inp-email" type="email" placeholder="you@company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input class="form-input" id="inp-pw" type="password" placeholder="••••••••">
+            <button class="pw-toggle" onclick="togglePw()" aria-label="Toggle password visibility">
+              <i class="ti ti-eye" id="pw-icon"></i>
+            </button>
+          </div>
+        </div>
+        <div id="signup-plan-group" class="form-group" style="display:none">
+          <label class="form-label">Plan</label>
+          <select class="form-input" id="inp-plan">
+            <option>Free</option><option>Premium</option><option selected>Pro</option><option>Unlimited</option>
+          </select>
+        </div>
+        <div class="login-extras" id="login-extras">
+          <label class="remember-label"><input type="checkbox"> Remember me</label>
+          <span class="forgot-link">Forgot password?</span>
+        </div>
+        <button class="btn-primary" onclick="handleAuth()">
+          <span id="auth-btn-text">Sign in</span>
+        </button>
+        <div class="divider">or</div>
+        <button class="btn-demo" onclick="demoLogin()">
+          <i class="ti ti-bolt"></i> Demo login (admin)
+        </button>
+        <div class="auth-switch" id="auth-switch">
+          Don't have an account? <span class="auth-link" onclick="toggleMode()">Sign up free</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app-wrap" id="app-screen">
+    <div class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-icon"><i class="ti ti-building-bank"></i></div>
+        <div>
+          <div class="sb-name">Village Finance</div>
+          <div class="sb-tag">Analytics platform</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-sec">Analytics</div>
+        <div class="ni active" onclick="navTo('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+        <div class="ni" onclick="navTo('companies',this)"><i class="ti ti-building-skyscraper"></i>Companies</div>
+        <div class="ni" onclick="navTo('financials',this)"><i class="ti ti-report-money"></i>Financials</div>
+        <div class="ni" onclick="navTo('analysis',this)"><i class="ti ti-trending-up"></i>Growth analysis</div>
+        <div class="nav-sec">Platform</div>
+        <div class="ni" onclick="navTo('api',this)"><i class="ti ti-code"></i>API explorer</div>
+        <div class="ni" onclick="navTo('plans',this)"><i class="ti ti-sparkles"></i>Plans &amp; billing</div>
+        <div class="ni" id="admin-nav" onclick="navTo('admin',this)" style="display:none"><i class="ti ti-shield-check"></i>Admin panel</div>
+      </nav>
+      <div class="sb-foot">
+        <div class="user-row">
+          <div class="avatar" id="sb-avatar">AR</div>
+          <div>
+            <div class="user-name" id="sb-uname">Arjun Rao</div>
+            <div class="user-role" id="sb-role">Pro plan</div>
+          </div>
+          <button class="logout-btn" onclick="logout()" aria-label="Sign out"><i class="ti ti-logout"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-title" id="tb-title">Dashboard</div>
+        <div class="search-box">
+          <i class="ti ti-search"></i>
+          <input id="global-search" placeholder="Search company…" oninput="liveSearch(this.value)" aria-label="Search companies">
+        </div>
+        <div class="notif-wrap" onclick="toggleNotif()">
+          <i class="ti ti-bell"></i>
+          <div class="notif-count" id="notif-count">3</div>
+          <div class="notif-drop" id="notif-drop">
+            <div class="notif-item"><strong>New B2B signup</strong><span>PhonePe Data joined on Unlimited plan</span></div>
+            <div class="notif-item"><strong>API usage spike</strong><span>Client "Zepto" hit 90% of daily quota</span></div>
+            <div class="notif-item"><strong>Data refreshed</strong><span>Nifty 100 data updated 3 min ago</span></div>
+          </div>
+        </div>
+        <div class="badge-live"><span class="dot"></span>NSE live</div>
+        <div class="badge-plan" id="tb-plan-badge">Pro</div>
+      </div>
+
+      <div class="content" id="content">
+
+        <!-- SEARCH RESULTS -->
+        <div class="view" id="view-search">
+          <div class="card">
+            <div class="ch"><span class="ct" id="search-title">Results</span></div>
+            <table><thead><tr><th style="width:35%">Company</th><th style="width:15%">Sector</th><th style="width:15%">ROCE%</th><th style="width:15%">ROE%</th><th style="width:20%">Book value</th></tr></thead><tbody id="search-tbody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="view active" id="view-dashboard">
+          <div class="mrow">
+            <div class="mc"><div class="mc-lbl">Companies</div><div class="mc-val">92</div><div class="mc-d up">Nifty 100</div></div>
+            <div class="mc"><div class="mc-lbl">Avg ROCE</div><div class="mc-val">24.3%</div><div class="mc-d up">↑ 2.1% vs last qtr</div></div>
+            <div class="mc"><div class="mc-lbl">API calls today</div><div class="mc-val" id="api-count">48,291</div><div class="mc-d up">↑ 12% vs yesterday</div></div>
+            <div class="mc"><div class="mc-lbl">Active clients</div><div class="mc-val">187</div><div class="mc-d up">↑ 6 this week</div></div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <div class="ch"><span class="ct">Sector ROCE % — click to explore</span></div>
+              <div id="sector-bars"></div>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="ct">Top growth leaders</span></div>
+              <table><thead><tr><th>Company</th><th>Sector</th><th>CAGR</th></tr></thead><tbody id="leaders-tb"></tbody></table>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="card">
+              <div class="ch"><span class="ct">Pros &amp; cons</span></div>
+              <div class="tabs" id="pc-tabs"></div>
+              <div class="pc-grid" id="pc-body"></div>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="ct">Plan distribution</span></div>
+              <div class="chart-wrap" style="height:130px"><canvas id="donut-chart" role="img" aria-label="Plan distribution donut chart">Free 35%, Premium 28%, Pro 24%, Unlimited 13%.</canvas></div>
+              <div class="donut-legend" id="donut-legend">
+                <span><span class="leg-dot" style="background:#1D9E75"></span>Free 35%</span>
+                <span><span class="leg-dot" style="background:#378ADD"></span>Premium 28%</span>
+                <span><span class="leg-dot" style="background:#7F77DD"></span>Pro 24%</span>
+                <span><span class="leg-dot" style="background:#BA7517"></span>Unlimited 13%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPANIES -->
+        <div class="view" id="view-companies">
+          <div class="chips" id="sector-chips">
+            <div class="chip on" onclick="filterSector('All',this)">All</div>
+            <div class="chip" onclick="filterSector('IT',this)">IT</div>
+            <div class="chip" onclick="filterSector('Banking',this)">Banking</div>
+            <div class="chip" onclick="filterSector('Energy',this)">Energy</div>
+            <div class="chip" onclick="filterSector('Pharma',this)">Pharma</div>
+            <div class="chip" onclick="filterSector('FMCG',this)">FMCG</div>
+          </div>
+          <div class="card" style="padding:0">
+            <table style="table-layout:fixed">
+              <thead><tr><th style="width:32%">Company</th><th style="width:14%">Sector</th><th style="width:14%">Book ₹</th><th style="width:13%">ROCE%</th><th style="width:13%">ROE%</th><th style="width:14%">Detail</th></tr></thead>
+              <tbody id="co-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- FINANCIALS -->
+        <div class="view" id="view-financials">
+          <div class="fin-controls">
+            <select id="fin-sel" onchange="renderFin()"></select>
+            <div class="chips" style="margin:0">
+              <div class="chip on" id="ftab-pl" onclick="switchFin('pl',this)">P&amp;L</div>
+              <div class="chip" id="ftab-bs" onclick="switchFin('bs',this)">Balance sheet</div>
+              <div class="chip" id="ftab-cf" onclick="switchFin('cf',this)">Cash flow</div>
+            </div>
+          </div>
+          <div class="card" style="padding:0;margin-bottom:12px">
+            <table style="table-layout:fixed"><thead id="fin-head"></thead><tbody id="fin-body"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">Revenue vs net profit (₹ Cr)</span></div>
+            <div class="chart-wrap" style="height:170px"><canvas id="fin-chart" role="img" aria-label="Revenue vs profit line chart">Multi-year revenue and profit trend.</canvas></div>
+          </div>
+        </div>
+
+        <!-- ANALYSIS -->
+        <div class="view" id="view-analysis">
+          <div class="mrow">
+            <div class="mc"><div class="mc-lbl">Highest 10yr sales CAGR</div><div class="mc-val">23%</div><div class="mc-d info">ADANIENSOL</div></div>
+            <div class="mc"><div class="mc-lbl">Best 10yr ROE</div><div class="mc-val">40%</div><div class="mc-d info">TCS</div></div>
+            <div class="mc"><div class="mc-lbl">Best stock CAGR</div><div class="mc-val">22%</div><div class="mc-d info">INFY 5yr</div></div>
+            <div class="mc"><div class="mc-lbl">Avg profit CAGR</div><div class="mc-val">11.6%</div><div class="mc-d info">5yr average</div></div>
+          </div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="ch"><span class="ct">Multi-period growth — click a row to highlight</span></div>
+            <div class="chart-wrap" style="height:200px"><canvas id="analysis-chart" role="img" aria-label="Multi-period CAGR grouped bar chart">Grouped bar chart of sales and profit CAGR across companies.</canvas></div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">Detailed growth table</span></div>
+            <table><thead><tr><th>Company</th><th>Period</th><th>Sales CAGR</th><th>Profit CAGR</th><th>Stock CAGR</th><th>ROE</th></tr></thead><tbody id="an-tbody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- API EXPLORER -->
+        <div class="view" id="view-api">
+          <div class="grid2">
+            <div class="card">
+              <div class="ch"><span class="ct">Endpoints — click to preview</span></div>
+              <div id="ep-list"></div>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="ct">Response preview</span></div>
+              <div id="ep-detail" class="ep-detail"></div>
+              <div class="api-key-section">
+                <div class="api-key-label">Your API key</div>
+                <div class="api-key-row">
+                  <span id="api-key-display" class="api-key-text">vf_pro_••••••••••••</span>
+                  <i class="ti ti-copy copy-icon" onclick="copyKey()" aria-label="Copy API key"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="ch"><span class="ct">Usage this month — <span id="usage-total">0</span> calls</span></div>
+            <div class="chart-wrap" style="height:120px"><canvas id="usage-chart" role="img" aria-label="Daily API usage line chart">Daily API call volume.</canvas></div>
+          </div>
+        </div>
+
+        <!-- PLANS -->
+        <div class="view" id="view-plans">
+          <p class="plans-intro">Select a plan — your current plan is highlighted.</p>
+          <div id="plan-list"></div>
+          <div class="card" style="margin-top:12px">
+            <div class="ch"><span class="ct">Platform MRR by tier (₹ Lakhs)</span></div>
+            <div class="chart-wrap" style="height:140px"><canvas id="mrr-chart" role="img" aria-label="Stacked MRR bar chart">Monthly recurring revenue by subscription tier.</canvas></div>
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div class="view" id="view-admin">
+          <div class="mrow">
+            <div class="mc"><div class="mc-lbl">Total users</div><div class="mc-val">1,024</div><div class="mc-d up">↑ 34 this week</div></div>
+            <div class="mc"><div class="mc-lbl">MRR</div><div class="mc-val">₹48L</div><div class="mc-d up">↑ 8% MoM</div></div>
+            <div class="mc"><div class="mc-lbl">Avg latency</div><div class="mc-val">67ms</div><div class="mc-d up">p95 &lt;100ms ✓</div></div>
+            <div class="mc"><div class="mc-lbl">Error rate</div><div class="mc-val">0.12%</div><div class="mc-d up">Below SLA ✓</div></div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <div class="ch"><span class="ct">B2B clients</span><span class="ca" onclick="showToast('User export started')">Export CSV</span></div>
+              <table style="table-layout:fixed">
+                <thead><tr><th style="width:35%">Company</th><th style="width:20%">Plan</th><th style="width:25%">API calls</th><th style="width:20%">Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Zepto Logistics</td><td><span class="pill p-it">Pro</span></td><td>82,441</td><td class="status-active">Active</td></tr>
+                  <tr><td>Meesho Fintech</td><td><span class="pill p-ph">Premium</span></td><td>9,872</td><td class="status-active">Active</td></tr>
+                  <tr><td>Urban Company</td><td><span class="pill p-bk">Free</span></td><td>421</td><td class="status-trial">Trial</td></tr>
+                  <tr><td>PhonePe Data</td><td><span class="pill p-en">Unlimited</span></td><td>914,200</td><td class="status-active">Active</td></tr>
+                  <tr><td>Shiprocket</td><td><span class="pill p-it">Pro</span></td><td>67,019</td><td class="status-overdue">Overdue</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="ch"><span class="ct">System health</span></div>
+              <div class="health-list">
+                <div class="health-row"><span>API gateway</span><span class="health-ok">Operational</span></div>
+                <div class="health-row"><span>NeonDB cluster</span><span class="health-ok">Operational</span></div>
+                <div class="health-row"><span>Redis cache</span><span class="health-ok">Operational</span></div>
+                <div class="health-row"><span>Vercel edge</span><span class="health-ok">Operational</span></div>
+                <div class="health-row no-border"><span>Rate limiter</span><span class="health-ok">Operational</span></div>
+              </div>
+              <div class="refresh-note"><i class="ti ti-clock"></i> Data refreshed 3 min ago</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg">Done!</span></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
